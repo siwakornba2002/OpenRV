@@ -1,0 +1,37 @@
+name: Build OpenRV Windows Manual
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-windows:
+    runs-on: windows-2022
+    timeout-minutes: 360
+
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Build OpenRV
+        uses: ./.github/actions/build-windows
+        with:
+          build-type: Release
+          qt-version: "6.5.3"
+          python-version: "3.11"
+          cmake-version: "3.31.6"
+          vfx-platform: "CY2025"
+          msvc-component: "14.40.17.10.x86.x64"
+          msvc-compiler: "14.40.33807"
+
+      - name: Upload Windows build
+        uses: actions/upload-artifact@v4
+        with:
+          name: OpenRV-Windows-Release
+          path: _install/
+          if-no-files-found: error
+          retention-days: 14
